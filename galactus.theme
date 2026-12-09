@@ -11,12 +11,13 @@ use Drupal\Core\Template\Attribute;
 
 /**
  * Implements hook_page_attachments_alter().
+ * @param array<string, mixed> $page
  */
-function galactus_page_attachments_alter(array &$page) {
-  $clf_source = theme_get_setting('clf_source');
-  $use_minimal_clf = theme_get_setting('clf_override');
-  $clf_theme_color = theme_get_setting('clf_theme_colour');
-  $clf_layout = theme_get_setting('clf_layout');
+function galactus_page_attachments_alter(array &$page): void {
+  $clf_source = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_source');
+  $use_minimal_clf = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_override');
+  $clf_theme_color = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_colour');
+  $clf_layout = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout');
 
   if ($clf_layout == 'full' || $clf_layout == 'fluid') {
     $clf_layout_id = 'fw';
@@ -41,15 +42,16 @@ function galactus_page_attachments_alter(array &$page) {
 /**
  * Implements hook_preprocess_HOOK() for HTML document templates.
  *
- * Adds body classes if certain regions have content.
+ * @param array<string, mixed> $variables
+ *   The variables array for the html template.
  */
-function galactus_preprocess_html(&$variables) {
+function galactus_preprocess_html(&$variables): void {
 
   // Add in custom theme variables so they are available in html.twig.
-  $variables['color_option'] = theme_get_setting('clf_theme_colour');
-  $variables['layout_option2'] = theme_get_setting('clf_layout');
-  $variables['local_clf'] = theme_get_setting('clf_override');
-  $variables['unuglify'] = theme_get_setting('unuglify') ? TRUE : FALSE;
+  $variables['color_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_colour');
+  $variables['layout_option2'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout');
+  $variables['local_clf'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_override');
+  $variables['unuglify'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('unuglify') ? TRUE : FALSE;
 
   // Add Apple Touch Icons.
   $clf_apple_touch_144 = [
@@ -89,7 +91,7 @@ function galactus_preprocess_html(&$variables) {
   $variables['page']['#attached']['html_head'][] = [$clf_apple_touch, 'clf-apple-touch'];
 
   /* Add a NOFOLLOW tag if the site is not meant for production */
-  if (theme_get_setting('clf_noindex') == TRUE) {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_noindex') == TRUE) {
     $nofollow = [
       '#type' => 'html_tag',
       '#tag' => 'meta',
@@ -111,8 +113,8 @@ function galactus_preprocess_html(&$variables) {
   $variables['page']['#attached']['html_head'][] = [$prefetch, 'prefetch'];
 
   /* Add Google nad Bing Verification Tags */
-  $googleVerificationCode = theme_get_setting('clf_google_verify');
-  if (!empty(theme_get_setting('clf_google_verify'))) {
+  $googleVerificationCode = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_google_verify');
+  if (!empty(\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_google_verify'))) {
     $googleverify = [
       '#type' => 'html_tag',
       '#tag' => 'meta',
@@ -124,8 +126,8 @@ function galactus_preprocess_html(&$variables) {
     $variables['page']['#attached']['html_head'][] = [$googleverify, 'googleverify'];
   }
 
-  $bingVerificationCode = theme_get_setting('clf_bing_verify');
-  if (!empty(theme_get_setting('clf_bing_verify'))) {
+  $bingVerificationCode = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_bing_verify');
+  if (!empty(\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_bing_verify'))) {
     $bingverify = [
       '#type' => 'html_tag',
       '#tag' => 'meta',
@@ -157,7 +159,7 @@ function galactus_preprocess_html(&$variables) {
   }
 
   // Add inline banner colour.
-  $unit_color_option = theme_get_setting('clf_theme_unit_colour');
+  $unit_color_option = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_unit_colour');
   if (!empty($unit_color_option)) {
     $variables['page']['#attached']['html_head'][] = [
       [
@@ -169,18 +171,18 @@ function galactus_preprocess_html(&$variables) {
   }
 
   // Add sticky class and library.
-  if (theme_get_setting('clf_navigation_sticky') == TRUE) {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_sticky') == TRUE) {
     $variables['attributes']['class'][] = 'clf-navigation-sticky';
     $variables['#attached']['library'][] = 'galactus/clf-sticky-navigation';
   }
   // Add secondary navigation class and library.
-  if (theme_get_setting('clf_secondarynavoption') == TRUE) {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_secondarynavoption') == TRUE) {
     $variables['attributes']['class'][] = 'clf-navigation-secondary';
     $variables['#attached']['library'][] = 'galactus/clf-secondary-navigation';
   }
 
   // Add navigation class and library.
-  if (theme_get_setting('clf_navigation_placement') == 'default') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_placement') == 'default') {
     $variables['navigation_placement'] = FALSE;
     $variables['attributes']['class'][] = 'clf-navigation-default';
   }
@@ -190,37 +192,37 @@ function galactus_preprocess_html(&$variables) {
   }
 
   // Add Whitney library if set.
-  if (theme_get_setting('clf_use_whitney') == 'dev') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_use_whitney') == 'dev') {
     $variables['#attached']['library'][] = 'galactus/clf-whitney-dev';
   }
-  if (theme_get_setting('clf_use_whitney') == 'prod') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_use_whitney') == 'prod') {
     $variables['#attached']['library'][] = 'galactus/clf-whitney-prod';
   }
 
   // Add Fontawesome library if set.
-  if (theme_get_setting('clf_fontawesome') == TRUE) {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_fontawesome') == TRUE) {
     $variables['#attached']['library'][] = 'galactus/clf-fontawesome';
   }
 
   // Add a class to define the active CLF theme colour
-  $theme_color_option = theme_get_setting('clf_theme_colour');
+  $theme_color_option = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_colour');
   $variables['attributes']['class'][] = 'legacy--' . $theme_color_option;
 
   // keep for legacy purposes, but no longer used by the theme
-  $clfcolour = theme_get_setting('clf_theme_colour');
+  $clfcolour = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_colour');
   $variables['attributes']['class'][] = 'clf-theme-' . $clfcolour;
 
   // Add a class to define the active CLF theme layout
-  if (theme_get_setting('clf_layout') == 'fluid') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout') == 'fluid') {
     $variables['attributes']['class'][] = 'layout--full-width-left';
   }
 
-  if (theme_get_setting('clf_layout') == 'full') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout') == 'full') {
     $variables['attributes']['class'][] = 'layout--full-width';
   }
 
   // Add a class if the faulty option is shown
-  if (theme_get_setting('clf_faculty') == TRUE) {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_faculty') == TRUE) {
     $variables['attributes']['class'][] = 'show-faculty';
   }
 
@@ -228,8 +230,11 @@ function galactus_preprocess_html(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for page templates.
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array for the page template.
  */
-function galactus_preprocess_page(&$variables) {
+function galactus_preprocess_page(&$variables): void {
   // Since the title and the shortcut link are both block level elements,
   // positioning them next to each other is much simpler with a wrapper div.
   if (!empty($variables['title_suffix']['add_or_remove_shortcut']) && $variables['title']) {
@@ -249,74 +254,77 @@ function galactus_preprocess_page(&$variables) {
 
   // Add in our custom theme variables so we can use them in page.twig
   // general options.
-  $variables['layout_option'] = theme_get_setting('clf_layout');
-  $variables['mobilenav_option'] = theme_get_setting('clf_navoption') ? FALSE : TRUE;
-  $variables['campus_option'] = theme_get_setting('clf_unit_campus');
-  $variables['faculty_option'] = theme_get_setting('clf_faculty') ? FALSE : TRUE;
-  $variables['faculty_name'] = theme_get_setting('clf_faculty_name');
-  $variables['unit_name'] = theme_get_setting('clf_unitname');
+  $variables['layout_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout');
+  $variables['mobilenav_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navoption') ? FALSE : TRUE;
+  $variables['campus_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_unit_campus');
+  $variables['faculty_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_faculty') ? FALSE : TRUE;
+  $variables['faculty_name'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_faculty_name');
+  $variables['unit_name'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_unitname');
 
   // Search options.
-  $variables['searchlabel_option'] = theme_get_setting('clf_searchlabel');
-  $variables['searchdomain_option'] = theme_get_setting('clf_searchdomain');
+  $variables['searchlabel_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_searchlabel');
+  $variables['searchdomain_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_searchdomain');
 
   // Content layout classes.
-  $variables['content_row_class_option'] = theme_get_setting('clf_content_row_class');
+  $variables['content_row_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_content_row_class');
   if (!empty($variables['page']['sidebar_first']) && !empty($variables['page']['sidebar_second'])) {
-    $variables['content_class_option'] = theme_get_setting('clf_two_sidebar_class');
-    $variables['sidebar_first_class_option'] = theme_get_setting('clf_two_sidebar_class_sidebar1');
-    $variables['sidebar_second_class_option'] = theme_get_setting('clf_two_sidebar_class_sidebar2');
+    $variables['content_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class');
+    $variables['sidebar_first_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class_sidebar1');
+    $variables['sidebar_second_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class_sidebar2');
   }
   elseif (!empty($variables['page']['sidebar_first'])) {
-    $variables['content_class_option'] = theme_get_setting('clf_one_sidebar_class');
-    $variables['sidebar_first_class_option'] = theme_get_setting('clf_one_sidebar_class_sidebar');
+    $variables['content_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class');
+    $variables['sidebar_first_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class_sidebar');
     $variables['sidebar_second_class_option'] = '';
   }
   elseif (!empty($variables['page']['sidebar_second'])) {
-    $variables['content_class_option'] = theme_get_setting('clf_one_sidebar_class');
+    $variables['content_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class');
     $variables['sidebar_first_class_option'] = '';
-    $variables['sidebar_second_class_option'] = theme_get_setting('clf_one_sidebar_class_sidebar');
+    $variables['sidebar_second_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class_sidebar');
   }
   else {
-    $variables['content_class_option'] = theme_get_setting('clf_no_sidebar_class');
+    $variables['content_class_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_no_sidebar_class');
     $variables['sidebar_first_class_option'] = '';
     $variables['sidebar_second_class_option'] = '';
   }
 
   // Navigation options.
-  if (theme_get_setting('clf_navigation_placement') == 'default') {
+  if (\Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_placement') == 'default') {
     $variables['navigation_placement_default'] = TRUE;
     $variables['navigation_placement'] = FALSE;
   }
   else {
     $variables['navigation_placement_drawer'] = TRUE;
-    $variables['navigation_placement'] = theme_get_setting('clf_navigation_placement');
+    $variables['navigation_placement'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_placement');
   }
 
   // Footer options.
-  $variables['address_option'] = theme_get_setting('clf_streetaddr');
-  $variables['locality_option'] = theme_get_setting('clf_locality');
-  $variables['region_option'] = theme_get_setting('clf_region');
-  $variables['country_option'] = theme_get_setting('clf_country');
-  $variables['postal_option'] = theme_get_setting('clf_postal');
-  $variables['phone_option'] = theme_get_setting('clf_telephone');
-  $variables['fax_option'] = theme_get_setting('clf_fax');
-  $variables['email_option'] = theme_get_setting('clf_email');
-  $variables['website_option'] = theme_get_setting('clf_website');
+  $variables['address_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_streetaddr');
+  $variables['locality_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_locality');
+  $variables['region_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_region');
+  $variables['country_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_country');
+  $variables['postal_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_postal');
+  $variables['phone_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_telephone');
+  $variables['fax_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_fax');
+  $variables['email_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_email');
+  $variables['website_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_website');
 
   // Social media options.
-  $variables['facebook_option'] = theme_get_setting('clf_social_facebook');
-  $variables['twitter_option'] = theme_get_setting('clf_social_twitter');
-  $variables['linkedin_option'] = theme_get_setting('clf_social_linkedin');
-  $variables['instagram_option'] = theme_get_setting('clf_social_instagram');
-  $variables['youtube_option'] = theme_get_setting('clf_social_youtube');
+  $variables['facebook_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_facebook');
+  $variables['twitter_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_twitter');
+  $variables['linkedin_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_linkedin');
+  $variables['instagram_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_instagram');
+  $variables['youtube_option'] = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_youtube');
 
 }
 
 /**
  * Implements hook_preprocess_HOOK() for maintenance-page.html.twig.
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array for the maintenance page template.
  */
-function galactus_preprocess_maintenance_page(&$variables) {
+function galactus_preprocess_maintenance_page(&$variables): void {
   // By default, site_name is set to Drupal if no db connection is available
   // or during site installation. Setting site_name to an empty string makes
   // the site and update pages look cleaner.
@@ -331,8 +339,11 @@ function galactus_preprocess_maintenance_page(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for node.html.twig.
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array for the node template.
  */
-function galactus_preprocess_node(&$variables) {
+function galactus_preprocess_node(&$variables): void {
   // Remove the "Add new comment" link on teasers or when the comment form is
   // displayed on the page.
   if ($variables['teaser'] || !empty($variables['content']['comments']['comment_form'])) {
@@ -348,8 +359,11 @@ function galactus_preprocess_node(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for block.html.twig.
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array for the block template.
  */
-function galactus_preprocess_block(&$variables) {
+function galactus_preprocess_block(&$variables): void {
   // Add a clearfix class to system branding blocks.
   if ($variables['plugin_id'] == 'system_branding_block') {
     $variables['attributes']['class'][] = 'clearfix';
@@ -358,8 +372,11 @@ function galactus_preprocess_block(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for menu.html.twig.
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array for the menu template.
  */
-function galactus_preprocess_menu(&$variables) {
+function galactus_preprocess_menu(&$variables): void {
   $variables['attributes']['class'][] = 'clearfix';
   // Add an id to each link attribute
   foreach ($variables['items'] as $key => &$item) {
@@ -375,10 +392,11 @@ function galactus_preprocess_menu(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for field.html.twig.
- *
- * @see template_preprocess_field()
+  *
+ * @param array<string, mixed> $variables
+ *   The variables array for the field template.
  */
-function galactus_preprocess_field(&$variables) {
+function galactus_preprocess_field(&$variables): void {
   $element = $variables['element'];
   if ($element['#field_type'] == 'taxonomy_term_reference') {
     $variables['title_attributes']['class'][] = 'field-label';
@@ -390,10 +408,17 @@ function galactus_preprocess_field(&$variables) {
 
 /**
  * Implements hook_form_alter() for forms.
+ *
+ * @param array<string, mixed> $form
+ *   The form render array.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The current state of the form.
+ * @param string $form_id
+ *   The form ID.
  */
-function galactus_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+function galactus_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
   $form_object = $form_state->getFormObject();
-  if ($form_object instanceof ViewsForm && strpos($form_object->getBaseFormId(), 'views_form_media_library') === 0) {
+  if ($form_object instanceof ViewsForm && str_starts_with($form_object->getBaseFormId(), 'views_form_media_library')) {
     $form['#attributes']['class'][] = 'media-library-views-form';
   }
   if ($form_id == 'search_block_form') {
@@ -412,10 +437,15 @@ function galactus_form_alter(array &$form, FormStateInterface $form_state, $form
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter() for page.html.twig.
+ *
+ * @param array<int, string> $suggestions
+ *   An array of alternate, more specific template suggestions.
+ * @param array<string, mixed> $variables
+ *   An array of variables passed to the page template.
  */
-function galactus_theme_suggestions_page_alter(array &$suggestions, array $variables) {
+function galactus_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
   // Get current node.
-  if (($node = \Drupal::request()->attributes->get('node')) && (strpos($_SERVER['REQUEST_URI'], "revisions") == false)) {
+  if (($node = \Drupal::request()->attributes->get('node')) && (!str_contains($_SERVER['REQUEST_URI'], "revisions"))) {
     array_splice($suggestions, 1, 0, 'page__node_type__' . $node->getType());
   }
 }
@@ -428,8 +458,9 @@ function galactus_theme_suggestions_page_alter(array &$suggestions, array $varia
  *
  * @todo Do this in the relevant template once
  *   https://www.drupal.org/project/drupal/issues/3088856 is resolved.
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_links__media_library_menu(array &$variables) {
+function galactus_preprocess_links__media_library_menu(array &$variables): void {
   foreach ($variables['links'] as &$link) {
     $link['link']['#options']['attributes']['class'][] = 'media-library-menu__link';
   }
@@ -437,8 +468,10 @@ function galactus_preprocess_links__media_library_menu(array &$variables) {
 
 /**
  * Implements hook_preprocess_image_widget().
+ * 
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_image_widget(array &$variables) {
+function galactus_preprocess_image_widget(array &$variables): void {
   $data = &$variables['data'];
 
   // This prevents image widget templates from rendering preview container HTML
@@ -452,8 +485,10 @@ function galactus_preprocess_image_widget(array &$variables) {
 
 /**
  * Implements template_preprocess_HOOK() for fieldset.
+ *
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_fieldset(&$variables) {
+function galactus_preprocess_fieldset(&$variables): void {
   $element = $variables['element'];
   $composite_types = ['checkboxes', 'radios'];
 
@@ -485,28 +520,36 @@ function galactus_preprocess_fieldset(&$variables) {
 
 /**
  * Implements hook_preprocess_HOOK() for file-managed-file.html.twig.
+ *
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_file_managed_file(array &$variables) {
+function galactus_preprocess_file_managed_file(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
 }
 
 /**
  * Implements hook_preprocess_HOOK() for file-audio.html.twig.
+ *
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_file_audio(array &$variables) {
+function galactus_preprocess_file_audio(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
 }
 
 /**
  * Implements hook_preprocess_HOOK() for file-video.html.twig.
+ *
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_file_video(array &$variables) {
+function galactus_preprocess_file_video(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
 }
 
 /**
  * Implements hook_preprocess_HOOK() for progress-bar.html.twig.
+ *
+ * @param array<string, mixed> $variables
  */
-function galactus_preprocess_progress_bar(array &$variables) {
+function galactus_preprocess_progress_bar(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/progress';
 }

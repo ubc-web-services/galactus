@@ -9,8 +9,13 @@ use Drupal\Core\Form\FormStateInterface;
 
 /**
  * Implements hook_form_system_theme_settings_alter().
+ *
+ * @param array<string, mixed> $form
+ *   The theme settings form render array.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The current state of the form.
  */
-function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$form_state) {
+function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$form_state): void {
   // Move the default theme settings to our custom vertical tabs for core theme
   // settings.
   $form['core'] = [
@@ -58,7 +63,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
       ':url_unit_name' => 'https://clf.ubc.ca/parts-of-the-clf/#unit-name',
       ':url_unit_sub_footer' => 'https://clf.ubc.ca/parts-of-the-clf/#unit-sub-footer',
     ]),
-    '#default_value' => theme_get_setting('clf_unitname'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_unitname'),
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
@@ -74,7 +79,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
       ':img-gw' => 'https://clf.ubc.ca/design-specifications',
       ':img-wg' => 'https://clf.ubc.ca/design-specifications',
     ]),
-    '#default_value' => theme_get_setting('clf_theme_colour'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_colour'),
     '#options' => [
       'wb' => t('White on Blue'),
       'wg' => t('White on Grey'),
@@ -87,14 +92,14 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'checkbox',
     '#title' => t('<strong>Use Minimal CLF</strong>'),
     '#description' => t('Use an external, minimal copy of the CLS css files.<br><strong>Warning</strong>: Advanced users only. This will require creating and adding your own css for non-clf regions of the site, including navigation.<br><small><strong>Replaced by <i>CLF Version and Source</i> setting, kept for legacy purposes.</strong></small>'),
-    '#default_value' => theme_get_setting('clf_override'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_override'),
   ];
 
   $form['general']['clf_source'] = [
     '#type' => 'select',
     '#title' => t('<strong>CLF Version and Source</strong>'),
     '#description' => t('Choose the version and source of the UBC CLF.<br><strong>Warning</strong>: Minimal and local versions are intended for advanced users only. These will require creating and adding your own css for non-clf regions of the site, including navigation.<br><small>Replaces the old Use Minimal CLF setting</small>'),
-    '#default_value' => theme_get_setting('clf_source'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_source'),
     '#options' => [
       '' => t('CDN Full Version - default'),
       'min' => t('CDN Minimal Version'),
@@ -108,7 +113,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#description' => t('If you\'d like to use the Whitney webfont on the website, choose the version you will be using.<br /><small>Please note that the production version provided by Web Communications requires authorization via <a href=":url">this form</a>, and it only includes two weights (400 and 600).</small>', [
       ':url' => 'https://brand.ubc.ca/font-request-form/',
     ]),
-    '#default_value' => theme_get_setting('clf_use_whitney'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_use_whitney'),
     '#options' => [
       '' => t("Don't use Whitney"),
       'dev' => t('Web Services - Development version'),
@@ -130,7 +135,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#description' => t('This field shows your unit\'s campus mandate: Vancouver Campus or Okanagan Campus.<br /><small>If your unit has an institution-wide mandate or if neither choice is applicable, select the third option. See <a href=":url" target="_blank">Campus Identity</a> for guidelines.</small>', [
       ':url' => 'https://clf.ubc.ca/parts-of-the-clf',
     ]),
-    '#default_value' => theme_get_setting('clf_unit_campus'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_unit_campus'),
     '#options' => [
       'vancouver' => t('Vancouver'),
       'okanagan' => t('Okanagan'),
@@ -141,13 +146,13 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['unit']['clf_faculty'] = [
     '#type' => 'checkbox',
     '#title' => t('<strong>Is your unit part of a Faculty?</strong>'),
-    '#default_value' => theme_get_setting('clf_faculty'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_faculty'),
   ];
 
   $form['unit']['clf_faculty_name'] = [
     '#type' => 'select',
     '#title' => t('If yes, choose your Faculty'),
-    '#default_value' => theme_get_setting('clf_faculty_name'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_faculty_name'),
     '#options' => [
       'Allard School of Law' => t('Allard School of Law'),
       'Faculty of Applied Science' => t('Faculty of Applied Science'),
@@ -172,13 +177,13 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     ]),
     '#size' => 7,
     '#maxlength' => 7,
-    '#default_value' => theme_get_setting('clf_theme_unit_colour'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_theme_unit_colour'),
   ];
 
   $form['unit']['unuglify'] = [
     '#type' => 'checkbox',
     '#title' => t('<strong>Remove the gradient from the unit name area?</strong>'),
-    '#default_value' => theme_get_setting('unuglify'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('unuglify'),
   ];
 
   // LOCATION INFORMATION.
@@ -192,7 +197,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'textfield',
     '#title' => t('Street Address'),
     '#prefix' => t('<h2>Address and Location Information</h2>'),
-    '#default_value' => theme_get_setting('clf_streetaddr'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_streetaddr'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -200,7 +205,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_locality'] = [
     '#type' => 'textfield',
     '#title' => t('City'),
-    '#default_value' => theme_get_setting('clf_locality'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_locality'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -208,7 +213,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_region'] = [
     '#type' => 'textfield',
     '#title' => t('Province / Region'),
-    '#default_value' => theme_get_setting('clf_region'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_region'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -216,7 +221,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_country'] = [
     '#type' => 'textfield',
     '#title' => t('Country'),
-    '#default_value' => theme_get_setting('clf_country'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_country'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -224,7 +229,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_postal'] = [
     '#type' => 'textfield',
     '#title' => t('Postal Code'),
-    '#default_value' => theme_get_setting('clf_postal'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_postal'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -232,7 +237,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_telephone'] = [
     '#type' => 'textfield',
     '#title' => t('Telephone Number - format as xxx xxx xxxx (spaces only)'),
-    '#default_value' => theme_get_setting('clf_telephone'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_telephone'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -240,7 +245,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_fax'] = [
     '#type' => 'textfield',
     '#title' => t('Fax Number - format as xxx xxx xxxx (spaces only)'),
-    '#default_value' => theme_get_setting('clf_fax'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_fax'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -248,7 +253,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_email'] = [
     '#type' => 'textfield',
     '#title' => t('Email'),
-    '#default_value' => theme_get_setting('clf_email'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_email'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -256,8 +261,8 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['location']['clf_website'] = [
     '#type' => 'textfield',
     '#title' => t('Website'),
-    '#description' => t('Do not include the <em>https://</em>'),
-    '#default_value' => theme_get_setting('clf_website'),
+    '#description' => t('Do not include the <em>http://</em>'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_website'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -273,7 +278,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'textfield',
     '#title' => t('Facebook Account Link'),
     '#prefix' => t('<h2>Add Social Media icons/links to the unit footer</h2>'),
-    '#default_value' => theme_get_setting('clf_social_facebook'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_facebook'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('Format of https://www.xyz.com'),
@@ -282,7 +287,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['social']['clf_social_twitter'] = [
     '#type' => 'textfield',
     '#title' => t('Twitter Account Link'),
-    '#default_value' => theme_get_setting('clf_social_twitter'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_twitter'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('Format of https://www.xyz.com'),
@@ -291,7 +296,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['social']['clf_social_linkedin'] = [
     '#type' => 'textfield',
     '#title' => t('Linkedin Account Link'),
-    '#default_value' => theme_get_setting('clf_social_linkedin'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_linkedin'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('Format of https://www.xyz.com'),
@@ -300,7 +305,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['social']['clf_social_instagram'] = [
     '#type' => 'textfield',
     '#title' => t('Instagram Account Link'),
-    '#default_value' => theme_get_setting('clf_social_instagram'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_instagram'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('Format of https://www.xyz.com'),
@@ -309,7 +314,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['social']['clf_social_youtube'] = [
     '#type' => 'textfield',
     '#title' => t('YouTube Account Link'),
-    '#default_value' => theme_get_setting('clf_social_youtube'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_social_youtube'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('Format of https://www.xyz.com'),
@@ -325,7 +330,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['search']['clf_searchdomain'] = [
     '#type' => 'textfield',
     '#title' => t('Search Domain'),
-    '#default_value' => theme_get_setting('clf_searchdomain'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_searchdomain'),
     '#prefix' => t('<h2>Default Search Settings</h2>'),
     '#size' => 60,
     '#maxlength' => 128,
@@ -335,7 +340,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
   $form['search']['clf_searchlabel'] = [
     '#type' => 'textfield',
     '#title' => t('Search Field Placeholder (usually your unit name)'),
-    '#default_value' => theme_get_setting('clf_searchlabel'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_searchlabel'),
     '#size' => 60,
     '#maxlength' => 128,
     '#description' => t('This appears inside the search field as placeholder text. e.g. <strong>Search Pharmacy</strong>'),
@@ -345,7 +350,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'textfield',
     '#title' => t('Google Site Verification Code'),
     '#description' => t('Adds a meta tag to your site to allow you to verify the property with Google'),
-    '#default_value' => theme_get_setting('clf_google_verify'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_google_verify'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -354,7 +359,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'textfield',
     '#title' => t('Bing Site Verification Code'),
     '#description' => t('Adds a meta tag to your site to allow you to verify the property with Bing'),
-    '#default_value' => theme_get_setting('clf_bing_verify'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_bing_verify'),
     '#size' => 60,
     '#maxlength' => 128,
   ];
@@ -369,7 +374,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'select',
     '#title' => t('Choose the type of primary navigation that should be used on this website.'),
     '#prefix' => t('<h2>General Navigation Options</h2>'),
-    '#default_value' => theme_get_setting('clf_navigation_placement'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_placement'),
     '#options' => [
       'default' => t('Default CLF - Horizontal'),
       'drawer--push-left' => t('Drawer: Push Content to Left'),
@@ -383,14 +388,14 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#type' => 'checkbox',
     '#title' => t('<strong>Make the default CLF navigation sticky.</strong>'),
     '#description' => t("If you'd like the primary navigation to be 'sticky' (stay on top of window when scrolling downward), select this option."),
-    '#default_value' => theme_get_setting('clf_navigation_sticky'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navigation_sticky'),
   ];
 
   $form['navigation']['clf_navoption'] = [
     '#type' => 'checkbox',
     '#title' => t('<strong>Primary Navigation Mobile Placement | NOT YET ACTIVE</strong>'),
     '#description' => t('Show the Primary Navigation at the bottom of the page on Mobile devices, in addition to the top navigation placement'),
-    '#default_value' => theme_get_setting('clf_navoption'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_navoption'),
   ];
 
   // Grid.
@@ -405,7 +410,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#title' => t('Layout'),
     '#prefix' => t('<h2>Layout and Content CSS Grid Classes</h2>'),
     '#description' => t('Make the CLF Full Width and Centered, Full Width and Left Aligned, or Fixed Width and Centered'),
-    '#default_value' => theme_get_setting('clf_layout'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_layout'),
     '#options' => [
       '' => t('Default (Centered with Grey Background)'),
       'fluid' => t('Full Width CLF (Left-Aligned)'),
@@ -421,7 +426,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_content_row_class'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_content_row_class'),
   ];
 
   $form['layout']['clf_no_sidebar_class'] = [
@@ -431,7 +436,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_no_sidebar_class'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_no_sidebar_class'),
   ];
 
   $form['layout']['clf_one_sidebar_class'] = [
@@ -441,7 +446,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_one_sidebar_class'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class'),
   ];
 
   $form['layout']['clf_one_sidebar_class_sidebar'] = [
@@ -451,7 +456,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_one_sidebar_class_sidebar'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_one_sidebar_class_sidebar'),
   ];
 
   $form['layout']['clf_two_sidebar_class'] = [
@@ -461,7 +466,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_two_sidebar_class'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class'),
   ];
 
   $form['layout']['clf_two_sidebar_class_sidebar1'] = [
@@ -471,7 +476,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_two_sidebar_class_sidebar1'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class_sidebar1'),
   ];
 
   $form['layout']['clf_two_sidebar_class_sidebar2'] = [
@@ -481,7 +486,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#size' => 60,
     '#maxlength' => 128,
     '#required' => TRUE,
-    '#default_value' => theme_get_setting('clf_two_sidebar_class_sidebar2'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_two_sidebar_class_sidebar2'),
   ];
 
   // Extras.
@@ -496,7 +501,7 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
     '#title' => t('<strong>Do <em>not</em> allow the site to be indexed</strong>'),
     '#prefix' => t('<h2>Additional Miscellaneous Options</h2>'),
     '#description' => t('If this is <strong>not</strong> a production website, this checkbox will add a "nofollow" meta tag to all pages.'),
-    '#default_value' => theme_get_setting('clf_noindex'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_noindex'),
   ];
 
   $form['extra']['clf_fontawesome'] = [
@@ -507,8 +512,8 @@ function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$
       ':url_fontello' => 'https://fontello.com',
       ':url_icomoon' => 'https://icomoon.io/app',
     ]),
-    '#default_value' => theme_get_setting('clf_fontawesome'),
+    '#default_value' => \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_fontawesome'),
   ];
 
-  return $form;
+  return;
 }

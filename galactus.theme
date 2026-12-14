@@ -11,7 +11,6 @@ use Drupal\Core\Template\Attribute;
 
 /**
  * Implements hook_page_attachments_alter().
- * @param array<string, mixed> $page
  */
 function galactus_page_attachments_alter(array &$page): void {
   $clf_source = \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting('clf_source');
@@ -41,9 +40,6 @@ function galactus_page_attachments_alter(array &$page): void {
 
 /**
  * Implements hook_preprocess_HOOK() for HTML document templates.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the html template.
  */
 function galactus_preprocess_html(&$variables): void {
 
@@ -230,9 +226,6 @@ function galactus_preprocess_html(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for page templates.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the page template.
  */
 function galactus_preprocess_page(&$variables): void {
   // Since the title and the shortcut link are both block level elements,
@@ -320,9 +313,6 @@ function galactus_preprocess_page(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for maintenance-page.html.twig.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the maintenance page template.
  */
 function galactus_preprocess_maintenance_page(&$variables): void {
   // By default, site_name is set to Drupal if no db connection is available
@@ -339,9 +329,6 @@ function galactus_preprocess_maintenance_page(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for node.html.twig.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the node template.
  */
 function galactus_preprocess_node(&$variables): void {
   // Remove the "Add new comment" link on teasers or when the comment form is
@@ -359,9 +346,6 @@ function galactus_preprocess_node(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for block.html.twig.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the block template.
  */
 function galactus_preprocess_block(&$variables): void {
   // Add a clearfix class to system branding blocks.
@@ -372,9 +356,6 @@ function galactus_preprocess_block(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for menu.html.twig.
- *
- * @param array<string, mixed> $variables
- *   The variables array for the menu template.
  */
 function galactus_preprocess_menu(&$variables): void {
   $variables['attributes']['class'][] = 'clearfix';
@@ -392,9 +373,6 @@ function galactus_preprocess_menu(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for field.html.twig.
-  *
- * @param array<string, mixed> $variables
- *   The variables array for the field template.
  */
 function galactus_preprocess_field(&$variables): void {
   $element = $variables['element'];
@@ -408,13 +386,6 @@ function galactus_preprocess_field(&$variables): void {
 
 /**
  * Implements hook_form_alter() for forms.
- *
- * @param array<string, mixed> $form
- *   The form render array.
- * @param \Drupal\Core\Form\FormStateInterface $form_state
- *   The current state of the form.
- * @param string $form_id
- *   The form ID.
  */
 function galactus_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
   $form_object = $form_state->getFormObject();
@@ -437,11 +408,6 @@ function galactus_form_alter(array &$form, FormStateInterface $form_state, $form
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter() for page.html.twig.
- *
- * @param array<int, string> $suggestions
- *   An array of alternate, more specific template suggestions.
- * @param array<string, mixed> $variables
- *   An array of variables passed to the page template.
  */
 function galactus_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
   // Get current node.
@@ -458,7 +424,6 @@ function galactus_theme_suggestions_page_alter(array &$suggestions, array $varia
  *
  * @todo Do this in the relevant template once
  *   https://www.drupal.org/project/drupal/issues/3088856 is resolved.
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_links__media_library_menu(array &$variables): void {
   foreach ($variables['links'] as &$link) {
@@ -468,8 +433,6 @@ function galactus_preprocess_links__media_library_menu(array &$variables): void 
 
 /**
  * Implements hook_preprocess_image_widget().
- * 
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_image_widget(array &$variables): void {
   $data = &$variables['data'];
@@ -485,8 +448,6 @@ function galactus_preprocess_image_widget(array &$variables): void {
 
 /**
  * Implements template_preprocess_HOOK() for fieldset.
- *
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_fieldset(&$variables): void {
   $element = $variables['element'];
@@ -520,8 +481,6 @@ function galactus_preprocess_fieldset(&$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for file-managed-file.html.twig.
- *
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_file_managed_file(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
@@ -529,8 +488,6 @@ function galactus_preprocess_file_managed_file(array &$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for file-audio.html.twig.
- *
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_file_audio(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
@@ -538,8 +495,6 @@ function galactus_preprocess_file_audio(array &$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for file-video.html.twig.
- *
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_file_video(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/file';
@@ -547,8 +502,6 @@ function galactus_preprocess_file_video(array &$variables): void {
 
 /**
  * Implements hook_preprocess_HOOK() for progress-bar.html.twig.
- *
- * @param array<string, mixed> $variables
  */
 function galactus_preprocess_progress_bar(array &$variables): void {
   $variables['#attached']['library'][] = 'galactus/progress';

@@ -9,11 +9,6 @@ use Drupal\Core\Form\FormStateInterface;
 
 /**
  * Implements hook_form_system_theme_settings_alter().
- *
- * @param array<string, mixed> $form
- *   The theme settings form render array.
- * @param \Drupal\Core\Form\FormStateInterface $form_state
- *   The current state of the form.
  */
 function galactus_form_system_theme_settings_alter(&$form, FormStateInterface &$form_state): void {
   // Move the default theme settings to our custom vertical tabs for core theme
